@@ -1,0 +1,3 @@
+let base = 7
+let scaled = base * 3
+(scaled + 1) * -2
