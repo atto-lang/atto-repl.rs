@@ -1,4 +1,4 @@
-use std::io::{self, BufRead, Write};
+use std::io::{self, BufRead, Read, Write};
 use std::process::ExitCode;
 
 use std::collections::BTreeMap;
@@ -89,15 +89,18 @@ impl Expr<'_> {
         Ok(left)
     }
 }
-fn session(input: impl BufRead, mut output: impl Write) -> Result<(), String> {
+fn session(mut input: impl BufRead, mut output: impl Write) -> Result<(), String> {
     let mut env = BTreeMap::new();
-    for (line, text) in input.lines().enumerate() {
-        let text = text.map_err(|e| e.to_string())?;
+    let mut buffer = Vec::new();
+    let mut line = 0;
+    while read_record(&mut input, &mut buffer, 4096).map_err(|e| e.to_string())? {
+        line += 1;
+        let text = std::str::from_utf8(&buffer).map_err(|e| format!("line {line}: {e}"))?;
         let text = text.trim();
         if text.is_empty() || text.starts_with('#') {
             continue;
         }
-        let error = |e: String| format!("line {}: {e}", line + 1);
+        let error = |e: String| format!("line {line}: {e}");
         if text.len() > 512 {
             return Err(error("expression line limit".into()));
         }
@@ -134,6 +137,10 @@ fn session(input: impl BufRead, mut output: impl Write) -> Result<(), String> {
 }
 
 fn main() -> ExitCode {
+    if std::env::args_os().len() != 1 {
+        eprintln!("unexpected arguments");
+        return ExitCode::from(2);
+    }
     match session(io::stdin().lock(), io::stdout().lock()) {
         Ok(()) => ExitCode::SUCCESS,
         Err(error) => {
@@ -141,6 +148,21 @@ fn main() -> ExitCode {
             ExitCode::from(2)
         }
     }
+}
+
+/// Read one LF-delimited record without buffering an unbounded line.
+fn read_record(input: &mut impl BufRead, buffer: &mut Vec<u8>, limit: usize) -> io::Result<bool> {
+    buffer.clear();
+    let read = (&mut *input)
+        .take(limit as u64 + 1)
+        .read_until(b'\n', buffer)?;
+    if read > limit {
+        return Err(io::Error::new(
+            io::ErrorKind::InvalidData,
+            format!("record exceeds {limit} bytes"),
+        ));
+    }
+    Ok(read != 0)
 }
 
 #[cfg(test)]

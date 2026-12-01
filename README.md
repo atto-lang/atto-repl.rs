@@ -27,3 +27,7 @@ Run the tests with `cargo test --locked`.
 ## Current scope
 
 This pass implements a small expression evaluator. Atto compiler integration, types, actor execution and line editing are future work.
+
+## Input limits
+
+Each input record is limited to 4096 bytes.
