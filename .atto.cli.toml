@@ -1,0 +1,16 @@
+# Packaging descriptor only; not release-qualified.
+schema_version = "1"
+
+[package]
+name = "atto-repl"
+version = "0.1.0"
+kind = "cli"
+description = "AttoLang repl CLI (existing bounded implementation)"
+license = "UNLICENSED"
+
+[package.repository]
+vcs = "git"
+url = "https://github.com/atto-lang/atto-repl.rs"
+
+[cli]
+name = "atto-repl"
