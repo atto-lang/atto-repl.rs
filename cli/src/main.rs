@@ -177,7 +177,7 @@ mod tests {
     #[test]
     fn example() {
         assert_eq!(
-            run(include_str!("../examples/input.txt"), &[]).unwrap(),
+            run(include_str!("../../examples/input.txt"), &[]).unwrap(),
             "base = 7\nscaled = 21\n-44\n"
         );
     }
